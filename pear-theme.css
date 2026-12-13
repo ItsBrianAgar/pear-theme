@@ -390,13 +390,14 @@ ytmusic-carousel-shelf-basic-header-renderer:has(ytmusic-thumbnail-renderer.imag
 
 /*
  * Up next queue: songs as pills, matching the tab bar.
- * Covers both the queue (#contents) and the autoplay list (#automix-contents).
- * Songs that also have a music video are wrapped in
- * ytmusic-playlist-panel-video-wrapper-renderer and carry that class instead
- * of .ytmusic-player-queue, so match by list ID rather than class.
+ * Matched on the element alone, not its list: while you drag a song, the
+ * picture that follows the cursor is a copy of the row made outside the
+ * list, and songs with a music video are wrapped in another element with a
+ * different class. :not(#_) only adds ID-level weight, so these still beat
+ * YTM's own rules wherever the row ends up.
  * Thumbnails go round at 40px, so they sit concentric in the pill's end cap.
  */
-ytmusic-player-queue :is(#contents, #automix-contents) ytmusic-player-queue-item {
+ytmusic-player-queue-item:not(#_) {
   --ytmusic-player-queue-item-thumbnail-size: 40px !important;
   margin: 6px 0;
   padding: 0 16px 0 8px;
@@ -405,34 +406,65 @@ ytmusic-player-queue :is(#contents, #automix-contents) ytmusic-player-queue-item
   background-color: rgba(255, 255, 255, 0.05);
   transition:
     background-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
 }
 
-ytmusic-player-queue
-  :is(#contents, #automix-contents)
-  ytmusic-player-queue-item:hover {
+ytmusic-player-queue-item:not(#_):hover {
   background-color: rgba(255, 255, 255, 0.09);
 }
 
-ytmusic-player-queue
-  :is(#contents, #automix-contents)
-  ytmusic-player-queue-item[selected] {
+ytmusic-player-queue-item[selected]:not(#_) {
   background-color: rgba(255, 255, 255, 0.16);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.2),
     0 0 12px rgba(255, 255, 255, 0.08);
 }
 
-ytmusic-player-queue
-  :is(#contents, #automix-contents)
-  ytmusic-player-queue-item
-  .left-items,
-ytmusic-player-queue
-  :is(#contents, #automix-contents)
-  ytmusic-player-queue-item
+ytmusic-player-queue-item:not(#_) .left-items,
+ytmusic-player-queue-item:not(#_)
   .left-items
   :is(.thumbnail, img, .thumbnail-overlay, #background) {
   border-radius: 50%;
+}
+
+/*
+ * While dragging a song: YTM hides the row in the list (the gap is the drop
+ * slot) and appends a copy of it, or of its music-video wrapper, straight to
+ * <body> to follow the cursor. Out there it has no width to fill and shrinks
+ * to the thumbnail, so it gets a fixed width and a lifted, solid pill.
+ */
+body > :is(ytmusic-playlist-panel-video-wrapper-renderer, ytmusic-player-queue-item) {
+  /* the side panel is roughly a quarter of the window; this keeps the copy a
+     touch narrower than the rows at any window size */
+  width: clamp(220px, 24vw, 420px) !important;
+  border-radius: 999px !important;
+  overflow: visible !important;
+}
+
+/* A wrapper copy gets a square dark box from YTM; only the pill inside it
+   should show */
+body > ytmusic-playlist-panel-video-wrapper-renderer {
+  /* block and auto height on the wrapper only: a plain song copy keeps its
+     own flex row */
+  display: block !important;
+  height: auto !important;
+  background: transparent !important;
+}
+
+/* A plain song copy doesn't pick up the list's row height and collapses to
+   the thumbnail, so it's pinned to the same 56px as the rows */
+body > ytmusic-player-queue-item:not(#_) {
+  height: var(--ytmusic-list-item-height, 56px) !important;
+}
+
+body > ytmusic-playlist-panel-video-wrapper-renderer ytmusic-player-queue-item:not(#_),
+body > ytmusic-player-queue-item:not(#_) {
+  width: 100%;
+  margin: 0;
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: var(--neutral-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 /*
