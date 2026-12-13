@@ -1,0 +1,689 @@
+/*
+ * Brian's Pear theme
+ * Load via Options → Visual Tweaks → Theme → Import custom CSS file.
+ *
+ * Importing replaces any theme already loaded. To use another theme
+ * (e.g. Catppuccin) alongside this one, put its @import line here, first.
+ *
+ * With the Theme Live Reload plugin on (own build only), saving this file
+ * applies changes immediately, and it loads after YouTube Music's CSS, so
+ * equal specificity is enough to win. Without it, View → Reload (⌘R).
+ * Use the Selector Picker plugin to copy a selector that's strong enough.
+ */
+
+/* COLOURS */
+
+:root {
+  --neutral-lo: rgb(36, 34, 32);
+  --neutral-md: rgb(63, 58, 52);
+  --neutral-hi: rgb(81, 71, 58);
+  --accent-lime: rgb(87, 124, 67);
+}
+
+* {
+  box-sizing: border-box !important;
+}
+
+/*
+ * Exceptions to the border-box rule above: YTM sizes these as content-box
+ * (width + padding-left for the sidebar), so border-box squeezes them and
+ * margin: auto re-centres them off the content's left edge.
+ */
+ytmusic-header-renderer.ytmusic-browse-response {
+  box-sizing: content-box !important;
+}
+
+body,
+ytmusic-app,
+ytmusic-app-layout,
+ytmusic-browse-response {
+  background-color: unset !important;
+}
+
+#content.ytmusic-app > .ytmusic-app:not([immersive-mode]),
+#content-wrapper.ytmusic-browse-response,
+ytmusic-app-layout:not([is-contained-content-layout-enabled]) > #content {
+  background-color: unset !important;
+}
+
+/*
+ * Browse page backdrop (home, albums, playlists)
+ * - .immersive-background holds a blurred thumbnail image (top 49vh) that
+ *   sits under the content, so Selector Picker can't hover it. Safe to hide.
+ * - .background-gradient is the dark fade over that image, but it also WRAPS
+ *   ALL PAGE CONTENT, so only ever strip its background, never hide it.
+ */
+.immersive-background.ytmusic-browse-response {
+  display: none !important;
+}
+
+.background-gradient.ytmusic-browse-response {
+  background-image: none !important;
+}
+
+html[dark][dark],
+ytmusic-app #guide-wrapper.ytmusic-app,
+#player-page {
+  background-color: var(--neutral-lo);
+}
+
+.image-wrapper.ytmusic-two-row-item-renderer {
+  border: 2px solid var(--neutral-hi);
+  border-radius: 10px;
+  background-color: black;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Artist tiles: YTM crops the image to a circle, so match the border */
+.image-wrapper.ytmusic-two-row-item-renderer:has([thumbnail-crop*="CIRCLE"]),
+ytmusic-two-row-item-renderer[thumbnail-crop*="CIRCLE"]
+  .image-wrapper.ytmusic-two-row-item-renderer {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+#items.ytmusic-grid-renderer > .ytmusic-grid-renderer {
+  overflow: unset;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+#content.ytmusic-item-thumbnail-overlay-renderer {
+  transition: background 1s ease;
+}
+
+#content.ytmusic-item-thumbnail-overlay-renderer:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--accent-lime) 50%,
+    transparent 50%
+  );
+}
+
+.image.ytmusic-two-row-item-renderer {
+  transition: filter 0.2s ease;
+}
+
+.image.ytmusic-two-row-item-renderer:has(
+    ~ ytmusic-item-thumbnail-overlay-renderer #content:hover
+  ) {
+  filter: blur(15px);
+}
+
+/*
+ * Bottom player bar
+ * Height goes through YTM's own variable, not a fixed height, so the page,
+ * player page and sidebar leave room for it. .inactive-player (nothing
+ * playing) keeps YTM's 0px.
+ */
+html:not(.inactive-player) {
+  --ytmusic-player-bar-height: 100px;
+}
+
+ytmusic-app-layout[player-visible][is-player-bar-slide-up-animation-enabled]
+  > [slot="player-bar"] {
+  background-color: color-mix(in oklab, var(--neutral-lo) 80%, black);
+  padding: 0 20px;
+}
+
+/* side nav */
+ytmusic-app:not([guide-collapsed]) {
+  --ytmusic-guide-width: 280px;
+}
+
+/* sidebar */
+ytmusic-guide-renderer {
+  display: inline-block;
+  width: 100%;
+  height: calc(100vh - var(--ytmusic-nav-bar-height));
+  padding: 8px 8px calc(8px + var(--ytmusic-player-bar-height));
+}
+
+#items.ytmusic-guide-section-renderer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* list item */
+ytmusic-guide-entry-renderer:not([is-primary])
+  tp-yt-paper-item.ytmusic-guide-entry-renderer {
+  background-color: color-mix(in oklab, var(--neutral-lo) 80%, black);
+  padding: 10px 15px;
+  transition: all 0.2s ease;
+  border-left: 5px solid black;
+}
+
+/* list item active */
+ytmusic-guide-entry-renderer:not([is-primary]).hover
+  tp-yt-paper-item.ytmusic-guide-entry-renderer,
+ytmusic-guide-entry-renderer:not([is-primary]):hover
+  tp-yt-paper-item.ytmusic-guide-entry-renderer {
+  padding: 10px 15px;
+  background-color: color-mix(in oklab, var(--accent-lime) 80%, black);
+  border-left: 0px solid black;
+}
+
+/* title */
+ytmusic-guide-entry-renderer:not([is-primary])
+  .title.ytmusic-guide-entry-renderer {
+  color: color-mix(in oklab, var(--neutral-hi) 20%, white);
+  font-weight: 500;
+  letter-spacing: 1%;
+}
+
+/* subtitle */
+ytmusic-guide-entry-renderer:not([is-primary])
+  .subtitle-group.ytmusic-guide-entry-renderer {
+  display: none;
+}
+
+/*
+ * Top bar: progressive blur instead of going black on scroll
+ *
+ * YTM fades in #nav-bar-background and #nav-bar-divider (opacity 0 → 1,
+ * via ytmusic-app-layout.content-scrolled) when you scroll. Their colour is
+ * dropped and they carry three backdrop-blur layers, each masked to fade out
+ * further down: very blurred at the top, not blurred at the bottom.
+ *   #nav-bar-background::before  40px  fades out by 50%
+ *   #nav-bar-background::after   14px  fades out by 75%
+ *   #nav-bar-divider              4px  fades out by 100%
+ *
+ * Gotchas (each one silently kills the blur):
+ * - backdrop-filter can't see past an ancestor with will-change: opacity
+ *   or a view-transition-name, both of which YTM sets here
+ * - the layers must be siblings, not nested inside another blurred layer
+ * - --ytmusic-nav-bar-height isn't defined on :root, so the height is
+ *   worked out on the layers themselves
+ */
+#nav-bar-background,
+#nav-bar-divider {
+  --nav-blur-height: calc(var(--ytmusic-nav-bar-height, 64px) + 40px);
+  height: var(--nav-blur-height) !important;
+  border: 0 !important;
+  will-change: auto !important;
+  view-transition-name: none !important;
+  /* They sit over the page, so let clicks through */
+  pointer-events: none;
+}
+
+#nav-bar-background {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), transparent) !important;
+}
+
+#nav-bar-background::before,
+#nav-bar-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#nav-bar-background::before {
+  backdrop-filter: blur(40px);
+  mask-image: linear-gradient(to bottom, black 20%, transparent 50%);
+}
+
+#nav-bar-background::after {
+  backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, black 25%, transparent 75%);
+}
+
+/* Normally a thin line under the bar; here the lightest blur layer, raised
+   to sit with the others above the page */
+#nav-bar-divider {
+  /* YTM hides it inline (display: none); opacity still controls when it
+     shows */
+  display: block !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: 0 !important;
+  z-index: 5 !important;
+  background: none !important;
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+}
+
+/*
+ * Shelf tiles: smaller, more per row
+ *
+ * YTM sizes carousel tiles from --ytmusic-carousel-item-base-width (6 per
+ * row by default). This fits --tiles-per-row into the same content width
+ * instead. 16:9 video tiles scale from the same base, so they shrink too.
+ * Album/playlist detail pages set their own widths and are left alone.
+ */
+ytmusic-carousel[item-size="COLLECTION_STYLE_ITEM_SIZE_MEDIUM"]:not(
+    [is-album-detail-page],
+    [is-playlist-detail-page]
+  ) {
+  --tiles-per-row: 8;
+  --ytmusic-carousel-item-base-width: calc(
+    (
+        var(--ytmusic-content-width) -
+          (var(--tiles-per-row) - 1) * var(--ytmusic-carousel-item-margin-right)
+      ) / var(--tiles-per-row)
+  ) !important;
+}
+
+/*
+ * Tighter spacing between shelves
+ *
+ * YTM stacks 24px under the tiles + 24px shelf margin + 32px above the next
+ * title (80px). This brings it to 8 + 0 + 20 = 28px. No !important, so the
+ * Home Layout plugin's edit mode can still add its own room around cards.
+ */
+/* Same selector as YTM's (incl. :not(:last-child)) so this, loading later,
+   wins on order */
+#contents.ytmusic-section-list-renderer
+  > ytmusic-carousel-shelf-renderer.ytmusic-section-list-renderer:not(
+    :last-child
+  ) {
+  margin-bottom: 0;
+}
+
+ytmusic-carousel-shelf-renderer .carousel.ytmusic-carousel-shelf-renderer {
+  margin-bottom: 8px;
+}
+
+ytmusic-carousel-shelf-renderer .header-group.ytmusic-carousel-shelf-renderer {
+  padding-top: 20px;
+}
+
+/*
+ * Listen again header: no account avatar, no "ANROY" strapline above it
+ *
+ * Listen again is the only home shelf whose header has both an image and a
+ * "More" button; "SIMILAR TO" shelves have the image but no More button, so
+ * they keep their artist photo and strapline.
+ */
+ytmusic-carousel-shelf-basic-header-renderer:has(ytmusic-thumbnail-renderer.image):has(
+    #more-content-button
+  )
+  :is(ytmusic-thumbnail-renderer.image, .strapline) {
+  display: none;
+}
+
+/*
+ * Synced Lyrics: hide the provider picker above the lyrics.
+ * Pick the provider via Plugins → Synced Lyrics → Preferred provider instead.
+ */
+.lyrics-picker {
+  display: none !important;
+}
+
+/*
+ * Player page tabs: pill nav in sentence case, Comments tab hidden.
+ * The tabs carry no attributes to tell them apart, so Comments is matched by
+ * position: 3rd of exactly 4 (Up next, Lyrics, Comments, Related). If a song
+ * has no Comments tab, the 3rd tab is Related and is the last, so it stays.
+ */
+.tab-header-container.ytmusic-player-page {
+  border-bottom: none;
+}
+
+.tab-header-container.ytmusic-player-page
+  > :is(#left, #right),
+.tab-header-container.ytmusic-player-page #selectionBar {
+  display: none;
+}
+
+.tab-header-container.ytmusic-player-page #tabsContent {
+  width: fit-content;
+  min-width: 0;
+  height: 44px;
+  margin: 2px 0;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.05);
+  text-transform: none;
+}
+
+.tab-header-container.ytmusic-player-page #tabsContent > .tab-header {
+  flex: 0 0 auto;
+  height: 100%;
+  padding: 0 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 400;
+  text-transform: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tab-header-container.ytmusic-player-page .tab-content {
+  text-transform: none;
+}
+
+.tab-header-container.ytmusic-player-page #tabsContent > .tab-header:hover {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.tab-header-container.ytmusic-player-page
+  #tabsContent
+  > .tab-header.iron-selected {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 0 12px rgba(255, 255, 255, 0.08);
+}
+
+.tab-header-container.ytmusic-player-page
+  #tabsContent
+  > .tab-header:nth-of-type(3):nth-last-of-type(2) {
+  display: none;
+}
+
+/* Player page tabs: no click ripple (it trails behind the pill highlight) */
+.tab-header-container.ytmusic-player-page
+  .tab-header
+  :is(tp-yt-paper-ripple, paper-ripple) {
+  display: none;
+}
+
+/*
+ * Up next queue: songs as pills, matching the tab bar.
+ * Covers both the queue (#contents) and the autoplay list (#automix-contents).
+ * Songs that also have a music video are wrapped in
+ * ytmusic-playlist-panel-video-wrapper-renderer and carry that class instead
+ * of .ytmusic-player-queue, so match by list ID rather than class.
+ * Thumbnails go round at 40px, so they sit concentric in the pill's end cap.
+ */
+ytmusic-player-queue :is(#contents, #automix-contents) ytmusic-player-queue-item {
+  --ytmusic-player-queue-item-thumbnail-size: 40px !important;
+  margin: 6px 0;
+  padding: 0 16px 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.05);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+ytmusic-player-queue
+  :is(#contents, #automix-contents)
+  ytmusic-player-queue-item:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+ytmusic-player-queue
+  :is(#contents, #automix-contents)
+  ytmusic-player-queue-item[selected] {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 0 12px rgba(255, 255, 255, 0.08);
+}
+
+ytmusic-player-queue
+  :is(#contents, #automix-contents)
+  ytmusic-player-queue-item
+  .left-items,
+ytmusic-player-queue
+  :is(#contents, #automix-contents)
+  ytmusic-player-queue-item
+  .left-items
+  :is(.thumbnail, img, .thumbnail-overlay, #background) {
+  border-radius: 50%;
+}
+
+/*
+ * Up next filter chips (All, Familiar, Popular…): tall pills, semibold,
+ * soft drop shadow; the selected chip inverts to white with a check mark.
+ * The row's scrollbar is hidden (it still scrolls) and padded so the
+ * shadows aren't clipped.
+ */
+ytmusic-player-queue ytmusic-chip-cloud-renderer #chips {
+  padding: 8px 0 16px;
+  scrollbar-width: none;
+}
+
+ytmusic-player-queue ytmusic-chip-cloud-chip-renderer[chip-style] {
+  margin: 0 8px 0 0;
+}
+
+ytmusic-player-queue
+  ytmusic-chip-cloud-chip-renderer[chip-style]
+  .gradient-box.ytmusic-chip-cloud-chip-renderer {
+  height: 40px;
+  border-radius: 999px;
+}
+
+ytmusic-player-queue
+  ytmusic-chip-cloud-chip-renderer[chip-style]
+  a.yt-simple-endpoint.ytmusic-chip-cloud-chip-renderer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+ytmusic-player-queue
+  ytmusic-chip-cloud-chip-renderer[chip-style]
+  .text.ytmusic-chip-cloud-chip-renderer {
+  margin: 0;
+  font-weight: 600;
+  color: inherit;
+}
+
+ytmusic-player-queue
+  ytmusic-chip-cloud-chip-renderer[chip-style]:not([is-selected])
+  a.yt-simple-endpoint.ytmusic-chip-cloud-chip-renderer:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: white;
+}
+
+ytmusic-player-queue
+  ytmusic-chip-cloud-chip-renderer[chip-style][is-selected]
+  a.yt-simple-endpoint.ytmusic-chip-cloud-chip-renderer {
+  background-color: white;
+  color: var(--neutral-lo);
+}
+
+ytmusic-player-queue
+  ytmusic-chip-cloud-chip-renderer[chip-style][is-selected]
+  a.yt-simple-endpoint.ytmusic-chip-cloud-chip-renderer::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/*
+ * Up next header: "Playing from" + Autoplay as one card.
+ * They're two separate elements (the queue header, then .autoplay), so the
+ * header is the card's top half and .autoplay its bottom half; :has() joins
+ * them only when the Autoplay row is there. "Autoplay is on" is hidden as it
+ * repeats the toggle.
+ */
+#side-panel ytmusic-queue-header-renderer.ytmusic-tab-renderer {
+  height: auto;
+  margin: 16px 0 0;
+  padding: 14px 12px 14px 16px;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+#side-panel
+  ytmusic-queue-header-renderer.ytmusic-tab-renderer:has(
+    ~ div.autoplay.ytmusic-tab-renderer
+  ) {
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+}
+
+#side-panel ytmusic-queue-header-renderer .title.ytmusic-queue-header-renderer {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+#side-panel
+  ytmusic-queue-header-renderer
+  .subtitle.ytmusic-queue-header-renderer {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Save: quiet pill instead of solid white */
+#side-panel
+  ytmusic-queue-header-renderer
+  ytmusic-chip-cloud-chip-renderer[chip-style]
+  a.yt-simple-endpoint.ytmusic-chip-cloud-chip-renderer {
+  height: 32px;
+  gap: 6px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  transition: background-color 0.2s ease;
+}
+
+#side-panel
+  ytmusic-queue-header-renderer
+  ytmusic-chip-cloud-chip-renderer[chip-style]
+  a.yt-simple-endpoint.ytmusic-chip-cloud-chip-renderer:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+#side-panel
+  ytmusic-queue-header-renderer
+  ytmusic-chip-cloud-chip-renderer[chip-style]
+  :is(yt-icon, .text).ytmusic-chip-cloud-chip-renderer {
+  margin: 0;
+  color: inherit;
+  fill: currentColor;
+}
+
+/* Autoplay row: card's bottom half; its top border is the divider */
+#side-panel div.autoplay.ytmusic-tab-renderer {
+  height: auto;
+  margin: 0 0 12px;
+  padding: 12px 16px 14px;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0 0 20px 20px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+#side-panel div.autoplay.ytmusic-tab-renderer .subtitle.ytmusic-tab-renderer {
+  height: auto;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Autoplay toggle: pill track in the lime accent, knob inside it */
+#side-panel #automix.ytmusic-tab-renderer .toggle-container {
+  width: 36px;
+  height: 20px;
+}
+
+#side-panel #automix.ytmusic-tab-renderer #toggleBar {
+  height: 20px;
+  border-radius: 999px;
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+#side-panel #automix.ytmusic-tab-renderer[checked] #toggleBar {
+  background-color: var(--accent-lime);
+}
+
+#side-panel #automix.ytmusic-tab-renderer #toggleButton {
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background-color: white;
+  box-shadow: none;
+}
+
+#side-panel
+  #automix.ytmusic-tab-renderer
+  :is(.toggle-ink, tp-yt-paper-ripple, paper-ripple) {
+  display: none;
+}
+
+ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
+  display: none;
+}
+
+/*
+ * Autoplay: the whole row toggles it, text included.
+ * The toggle's ::after is stretched over the row (the toggle itself is left
+ * unpositioned, so the row is its containing block). Clicks on it are clicks
+ * on the toggle, so YTM's own handler does the work.
+ */
+#side-panel div.autoplay.ytmusic-tab-renderer {
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+#side-panel div.autoplay.ytmusic-tab-renderer:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+#side-panel #automix.ytmusic-tab-renderer {
+  position: static;
+}
+
+#side-panel #automix.ytmusic-tab-renderer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/*
+ * Navigation plugin (back/forward): arrows centred on the bar.
+ * The icons are 24px with 5px padding, built for content-box. The border-box
+ * rule at the top squeezes their content to 14px, and the SVG (inline, on a
+ * 24px line) then drops 9px below centre. Content-box puts it back.
+ */
+#right-content > div:has(> mdui-tooltip > mdui-button-icon) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+}
+
+#right-content
+  > div:has(> mdui-tooltip > mdui-button-icon)
+  mdui-button-icon
+  > * {
+  box-sizing: content-box !important;
+}
+
+/* Same hover as the Home edit button: a soft round fill */
+#right-content > div:has(> mdui-tooltip > mdui-button-icon) mdui-button-icon {
+  border-radius: 50%;
+  transition: background-color 0.15s ease;
+}
+
+#right-content
+  > div:has(> mdui-tooltip > mdui-button-icon)
+  mdui-button-icon:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
