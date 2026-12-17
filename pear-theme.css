@@ -544,12 +544,14 @@ ytmusic-player-queue
  * Up next header: "Playing from" + Autoplay as one card.
  * They're two separate elements (the queue header, then .autoplay), so the
  * header is the card's top half and .autoplay its bottom half; :has() joins
- * them only when the Autoplay row is there. "Autoplay is on" is hidden as it
+ * them only when the Autoplay row is showing. Some queues have no Autoplay:
+ * YTM keeps the row but hides it with an inline display: none, so then the
+ * header is a whole card on its own. "Autoplay is on" is hidden as it
  * repeats the toggle.
  */
 #side-panel ytmusic-queue-header-renderer.ytmusic-tab-renderer {
   height: auto;
-  margin: 16px 0 0;
+  margin: 16px 0 12px;
   padding: 14px 12px 14px 16px;
   align-items: center;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -559,8 +561,9 @@ ytmusic-player-queue
 
 #side-panel
   ytmusic-queue-header-renderer.ytmusic-tab-renderer:has(
-    ~ div.autoplay.ytmusic-tab-renderer
+    ~ div.autoplay.ytmusic-tab-renderer:not([hidden], [style*="display: none"])
   ) {
+  margin-bottom: 0;
   border-bottom: none;
   border-radius: 20px 20px 0 0;
 }
