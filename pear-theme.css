@@ -692,8 +692,10 @@ ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
 }
 
 /*
- * Navigation plugin (back/forward): at the left of the bar, just past the
- * sidebar, level with the search box.
+ * Navigation plugin (back/forward): at the left of the bar, centred between
+ * the sidebar and the search box, level with it.
+ * The search box moves with the window, so it is a CSS anchor and the gap up
+ * to it is measured, not calculated.
  * The plugin puts them in #right-content. They are lifted out of that row with
  * fixed, not absolute: YTM positions #right-content itself on wide windows and
  * on search, and left would then count from there. top stays unset, which
@@ -706,7 +708,22 @@ ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
   display: flex;
   align-items: center;
   position: fixed;
-  left: calc(var(--nav-buttons-start) + 8px);
+  left: var(--nav-buttons-start);
+  right: anchor(--search-box left);
+  width: fit-content;
+  margin-inline: auto;
+}
+
+ytmusic-nav-bar ytmusic-search-box {
+  anchor-name: --search-box;
+}
+
+/* Narrow bar: search is only an icon on the far right, so stay at the left */
+ytmusic-nav-bar[show-search-placeholder]
+  #right-content
+  > div:has(> mdui-tooltip > mdui-button-icon) {
+  right: auto;
+  margin-inline: 8px;
 }
 
 ytmusic-nav-bar {
