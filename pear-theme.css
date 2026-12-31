@@ -708,7 +708,12 @@ ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
   display: flex;
   align-items: center;
   position: fixed;
-  left: var(--nav-buttons-start);
+  /* Raising left by twice the nudge moves the centre by the nudge. The
+     buttons are 80px wide, so min() keeps them 10px clear of the search box */
+  left: min(
+    var(--nav-buttons-start) + 2 * var(--nav-buttons-nudge),
+    anchor(--search-box left) - 100px
+  );
   right: anchor(--search-box left);
   width: fit-content;
   margin-inline: auto;
@@ -722,11 +727,14 @@ ytmusic-nav-bar ytmusic-search-box {
 ytmusic-nav-bar[show-search-placeholder]
   #right-content
   > div:has(> mdui-tooltip > mdui-button-icon) {
+  left: var(--nav-buttons-start);
   right: auto;
   margin-inline: 8px;
 }
 
 ytmusic-nav-bar {
+  /* How far right of centre the buttons sit */
+  --nav-buttons-nudge: 50px;
   --nav-buttons-start: var(--ytmusic-guide-width, 240px);
 }
 
