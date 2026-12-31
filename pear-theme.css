@@ -692,7 +692,12 @@ ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
 }
 
 /*
- * Navigation plugin (back/forward): arrows centred on the bar.
+ * Navigation plugin (back/forward): at the left of the bar, just past the
+ * sidebar, level with the search box.
+ * The plugin puts them in #right-content. They are lifted out of that row with
+ * fixed, not absolute: YTM positions #right-content itself on wide windows and
+ * on search, and left would then count from there. top stays unset, which
+ * keeps them centred on the same line as the rest of the row.
  * The icons are 24px with 5px padding, built for content-box. The border-box
  * rule at the top squeezes their content to 14px, and the SVG (inline, on a
  * 24px line) then drops 9px below centre. Content-box puts it back.
@@ -700,8 +705,77 @@ ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
 #right-content > div:has(> mdui-tooltip > mdui-button-icon) {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-right: 8px;
+  position: fixed;
+  left: calc(var(--nav-buttons-start) + 8px);
+}
+
+ytmusic-nav-bar {
+  --nav-buttons-start: var(--ytmusic-guide-width, 240px);
+}
+
+/* Sidebar collapsed: the logo (ends at 139px) sticks out past it */
+ytmusic-nav-bar[guide-collapsed] {
+  --nav-buttons-start: 148px;
+}
+
+/*
+ * The search box normally starts 100px after the sidebar, which just fits the
+ * buttons. Where YTM starts it sooner, or the logo pushes the buttons along,
+ * the row gets padding to make room.
+ * [show-search-placeholder] is the narrow bar, where search is only an icon.
+ */
+ytmusic-nav-bar:not([is-search-page], [show-search-placeholder])
+  .center-content.ytmusic-nav-bar {
+  padding-left: calc(
+    var(--nav-buttons-start) + 100px - max(var(--ytmusic-guide-width), var(--logo-room, 0px))
+  ) !important;
+}
+
+@media (max-width: 1149px) {
+  /* YTM widens the logo's box to 148px here */
+  ytmusic-nav-bar[guide-collapsed] {
+    --logo-room: 148px;
+  }
+}
+
+/* From here YTM centres the row in the page, up to 1478px wide */
+@media (min-width: 1578px) {
+  ytmusic-nav-bar:not([is-search-page], [show-search-placeholder])
+    .center-content.ytmusic-nav-bar {
+    --row-width: min(var(--ytmusic-content-width), 1478px);
+    padding-left: var(--room-for-buttons) !important;
+  }
+}
+
+/* The search page centres it at every width */
+ytmusic-nav-bar[is-search-page] .center-content.ytmusic-nav-bar {
+  --row-width: min(
+    var(--ytmusic-search-width),
+    100vw - 112px - var(--ytmusic-guide-width)
+  );
+}
+
+ytmusic-nav-bar[is-search-page]:not([show-search-placeholder])
+  .center-content.ytmusic-nav-bar {
+  padding-left: var(--room-for-buttons) !important;
+}
+
+ytmusic-nav-bar .center-content.ytmusic-nav-bar {
+  --room-for-buttons: max(
+    0px,
+    var(--nav-buttons-start) + 100px -
+      (100vw + var(--ytmusic-guide-width) - var(--row-width, 0px)) / 2
+  );
+}
+
+/* In a narrow window an open search box covers the left of the bar, so the
+   buttons go back to the right while it does */
+ytmusic-nav-bar:has(
+    ytmusic-search-box[is-mobile-view]:is([has-query], [opened])
+  )
+  #right-content
+  > div:has(> mdui-tooltip > mdui-button-icon) {
+  position: static;
 }
 
 #right-content
