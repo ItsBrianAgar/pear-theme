@@ -734,7 +734,7 @@ ytmusic-nav-bar[show-search-placeholder]
 
 ytmusic-nav-bar {
   /* How far right of centre the buttons sit */
-  --nav-buttons-nudge: 50px;
+  --nav-buttons-nudge: 64px;
   --nav-buttons-start: var(--ytmusic-guide-width, 240px);
 }
 
