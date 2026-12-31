@@ -709,7 +709,7 @@ ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
   align-items: center;
   position: fixed;
   /* Raising left by twice the nudge moves the centre by the nudge. The
-     buttons are 80px wide, so min() keeps them 10px clear of the search box */
+     pill is 89px wide, so min() keeps it 5px clear of the search box */
   left: min(
     var(--nav-buttons-start) + 2 * var(--nav-buttons-nudge),
     anchor(--search-box left) - 100px
@@ -717,6 +717,8 @@ ytmusic-player-queue > div.autoplay.ytmusic-player-queue {
   right: anchor(--search-box left);
   width: fit-content;
   margin-inline: auto;
+  border: 1px solid var(--nav-buttons-line);
+  border-radius: 999px;
 }
 
 ytmusic-nav-bar ytmusic-search-box {
@@ -735,6 +737,7 @@ ytmusic-nav-bar[show-search-placeholder]
 ytmusic-nav-bar {
   /* How far right of centre the buttons sit */
   --nav-buttons-nudge: 64px;
+  --nav-buttons-line: rgba(255, 255, 255, 0.09);
   --nav-buttons-start: var(--ytmusic-guide-width, 240px);
 }
 
@@ -776,7 +779,8 @@ ytmusic-nav-bar:not([is-search-page], [show-search-placeholder])
 ytmusic-nav-bar[is-search-page] .center-content.ytmusic-nav-bar {
   --row-width: min(
     var(--ytmusic-search-width),
-    100vw - 112px - var(--ytmusic-guide-width)
+    100vw - 112px - var(--ytmusic-guide-width) -
+      var(--ytmusic-scrollbar-width, 0px)
   );
 }
 
@@ -789,7 +793,10 @@ ytmusic-nav-bar .center-content.ytmusic-nav-bar {
   --room-for-buttons: max(
     0px,
     var(--nav-buttons-start) + 100px -
-      (100vw + var(--ytmusic-guide-width) - var(--row-width, 0px)) / 2
+      (
+          100vw - var(--ytmusic-scrollbar-width, 0px) +
+            var(--ytmusic-guide-width) - var(--row-width, 0px)
+        ) / 2
   );
 }
 
@@ -810,10 +817,23 @@ ytmusic-nav-bar:has(
   box-sizing: content-box !important;
 }
 
-/* Same hover as the Home edit button: a soft round fill */
+/* One pill, split in two: each button fills its half, so the hover fill
+   follows the outline. The plugin sets 40px inline, hence !important */
 #right-content > div:has(> mdui-tooltip > mdui-button-icon) mdui-button-icon {
-  border-radius: 50%;
+  width: 43px !important;
+  height: 38px !important;
+  border-radius: 999px 0 0 999px;
   transition: background-color 0.15s ease;
+}
+
+#right-content
+  > div:has(> mdui-tooltip > mdui-button-icon)
+  mdui-tooltip
+  + mdui-tooltip
+  mdui-button-icon {
+  width: 44px !important;
+  border-left: 1px solid var(--nav-buttons-line);
+  border-radius: 0 999px 999px 0;
 }
 
 #right-content
